@@ -32,7 +32,7 @@ EOT
         contains(["Alerts", "AzureWatson", "CustomLogs", "Ingestion", "Query"], v.data_source_type)
       )
     ])
-    error_message = "must be one of: Alerts, AzureWatson, CustomLogs, Ingestion, Query"
+    error_message = "must be one of: \"Alerts\", \"AzureWatson\", \"CustomLogs\", \"Ingestion\", \"Query\""
   }
   validation {
     condition = alltrue([
@@ -66,6 +66,21 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_linked_storage_accounts : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_linked_storage_accounts : (
+        alltrue([for x in v.storage_account_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
 }
 
